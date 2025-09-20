@@ -1,0 +1,78 @@
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Utensils, Egg, Coffee, Drumstick, Salad } from 'lucide-react';
+
+const mealSuggestions = {
+  "Café da Manhã": [
+    { name: "Ovos Mexidos com Pão Integral", description: "2 ovos mexidos, 1 fatia de pão integral e 1 fruta.", icon: Egg },
+    { name: "Iogurte com Aveia e Frutas", description: "1 pote de iogurte natural, 2 colheres de aveia e frutas picadas.", icon: Coffee },
+    { name: "Vitamina de Banana", description: "1 banana, 200ml de leite, 1 colher de aveia.", icon: Coffee }
+  ],
+  "Almoço": [
+    { name: "Frango Grelhado com Arroz e Salada", description: "120g de filé de frango grelhado, 4 colheres de arroz integral, salada de folhas à vontade.", icon: Drumstick },
+    { name: "Omelete de Legumes", description: "Omelete com 2 ovos, tomate, espinafre e queijo branco. Acompanha salada.", icon: Egg },
+    { name: "Carne Moída com Batata Doce", description: "120g de carne moída refogada, 1 batata doce média cozida, brócolis no vapor.", icon: Drumstick }
+  ],
+  "Jantar": [
+    { name: "Sopa de Legumes com Frango", description: "Sopa nutritiva com cenoura, abobrinha, chuchu e peito de frango desfiado.", icon: Utensils },
+    { name: "Salada Completa com Atum", description: "Mix de folhas, tomate, pepino, cenoura ralada e 1 lata de atum em água.", icon: Salad },
+    { name: "Tilápia Assada com Brócolis", description: "1 filé de tilápia assado com limão e ervas, acompanhado de brócolis no vapor.", icon: Utensils }
+  ],
+  "Lanches": [
+    { name: "Mix de Castanhas", description: "Um punhado (30g) de castanhas, amêndoas e nozes.", icon: Coffee },
+    { name: "Fruta com Iogurte", description: "1 maçã ou banana com 1 pote de iogurte natural.", icon: Egg },
+    { name: "Ovo Cozido", description: "1 ou 2 ovos cozidos, temperados com uma pitada de sal.", icon: Egg }
+  ]
+};
+
+export default function Nutrition() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-6">
+      <div className="max-w-4xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
+            Nutrição Simples
+          </h1>
+          <p className="text-gray-600">Ideias fáceis e saudáveis para suas refeições. Lembre-se, isso não substitui um plano nutricional profissional.</p>
+        </div>
+
+        <Card className="border-0 shadow-xl">
+          <CardContent className="p-6">
+            <Accordion type="single" collapsible defaultValue="item-1">
+              {Object.entries(mealSuggestions).map(([category, meals], index) => (
+                <AccordionItem key={category} value={`item-${index + 1}`}>
+                  <AccordionTrigger className="text-lg font-semibold">{category}</AccordionTrigger>
+                  <AccordionContent className="space-y-4 pt-4">
+                    {meals.map(meal => {
+                      const Icon = meal.icon;
+                      return (
+                        <div key={meal.name} className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
+                          <div className="p-2 bg-blue-100 rounded-full">
+                            <Icon className="w-5 h-5 text-blue-600" />
+                          </div>
+                          <div>
+                            <h4 className="font-medium text-gray-800">{meal.name}</h4>
+                            <p className="text-sm text-gray-600">{meal.description}</p>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </CardContent>
+        </Card>
+        
+        <div className="mt-8 bg-gradient-to-r from-green-100 to-blue-100 p-6 rounded-xl text-center">
+            <h3 className="font-semibold text-gray-800 mb-2">💧 Dica de Ouro: Beba Água!</h3>
+            <p className="text-sm text-gray-700">
+            A hidratação é fundamental para o emagrecimento. A água ajuda a controlar o apetite, 
+            melhora o metabolismo e elimina toxinas. Mantenha sua garrafinha sempre por perto!
+            </p>
+        </div>
+      </div>
+    </div>
+  );
+}

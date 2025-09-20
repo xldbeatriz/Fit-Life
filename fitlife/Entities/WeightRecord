@@ -1,0 +1,23 @@
+{
+  "name": "WeightRecord",
+  "type": "object",
+  "properties": {
+    "weight": {
+      "type": "number",
+      "description": "Peso registrado em kg"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Data do registro"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Anotações opcionais"
+    }
+  },
+  "required": [
+    "weight",
+    "date"
+  ]
+}

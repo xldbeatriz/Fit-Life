@@ -1,0 +1,236 @@
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { Exercise, WorkoutSession, UserProfile } from '@/entities/all';
+import { User } from '@/entities/User';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Clock, Dumbbell, Flame, Check, Play, SkipForward } from 'lucide-react';
+import { format } from 'date-fns';
+
+const WORKOUT_DURATION_MIN = 30;
+
+export default function Workouts() {
+    const [userEquipment, setUserEquipment] = useState([]);
+    const [todayWorkout, setTodayWorkout] = useState(null);
+    const [allExercises, setAllExercises] = useState([]);
+    const [activeExerciseIndex, setActiveExerciseIndex] = useState(null);
+    const [timer, setTimer] = useState(0);
+    const [isWorkoutActive, setIsWorkoutActive] = useState(false);
+    const [loading, setLoading] = useState(true);
+
+    const generateWorkout = useCallback((exercises, equipment) => {
+        const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+        const workoutType = dayOfYear % 2 === 0 ? 'forca' : 'cardio';
+
+        const availableEquipment = [...equipment, 'sem_equipamento'];
+        const possibleExercises = exercises.filter(ex => 
+            ex.category === workoutType && availableEquipment.includes(ex.equipment)
+        );
+
+        let workoutExercises = [];
+        let currentDuration = 0;
+        
+        while (currentDuration < WORKOUT_DURATION_MIN && possibleExercises.length > 0) {
+            const randomIndex = Math.floor(Math.random() * possibleExercises.length);
+            const exercise = possibleExercises[randomIndex];
+            workoutExercises.push({
+                exercise_id: exercise.id,
+                exercise_name: exercise.name,
+                duration_minutes: exercise.duration_minutes || 5,
+                reps: exercise.reps,
+                sets: exercise.sets,
+                completed: false
+            });
+            currentDuration += exercise.duration_minutes || 5;
+            possibleExercises.splice(randomIndex, 1);
+        }
+        
+        const newWorkout = {
+            date: format(new Date(), 'yyyy-MM-dd'),
+            exercises: workoutExercises,
+            total_duration_minutes: currentDuration,
+            calories_burned: currentDuration * 7, // Simple estimation
+            workout_type: workoutType,
+            completed: false,
+        };
+        setTodayWorkout(newWorkout);
+    }, []);
+
+    const loadInitialData = useCallback(async () => {
+        try {
+            const user = await User.me();
+            const profiles = await UserProfile.filter({ created_by: user.email }, '-created_date', 1);
+            if (profiles.length > 0) {
+                setUserEquipment(profiles[0].equipment || []);
+            }
+
+            const exercises = await Exercise.list();
+            setAllExercises(exercises);
+
+            const today = format(new Date(), 'yyyy-MM-dd');
+            const existingWorkout = await WorkoutSession.filter({ created_by: user.email, date: today });
+            
+            if (existingWorkout.length > 0) {
+                setTodayWorkout(existingWorkout[0]);
+            } else {
+                generateWorkout(exercises, profiles[0]?.equipment || []);
+            }
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setLoading(false);
+        }
+    }, [generateWorkout]);
+
+    useEffect(() => {
+        loadInitialData();
+    }, [loadInitialData]);
+
+    useEffect(() => {
+        let interval;
+        if (isWorkoutActive && activeExerciseIndex !== null) {
+            interval = setInterval(() => {
+                setTimer(prev => prev + 1);
+            }, 1000);
+        }
+        return () => clearInterval(interval);
+    }, [isWorkoutActive, activeExerciseIndex]);
+
+    const startWorkout = async () => {
+        if (!todayWorkout.id) {
+            const createdWorkout = await WorkoutSession.create(todayWorkout);
+            setTodayWorkout(createdWorkout);
+        }
+        setActiveExerciseIndex(0);
+        setIsWorkoutActive(true);
+        setTimer(0);
+    };
+
+    const markExerciseAsDone = () => {
+        if (activeExerciseIndex === null) return;
+        
+        const updatedExercises = [...todayWorkout.exercises];
+        updatedExercises[activeExerciseIndex].completed = true;
+
+        const nextIndex = activeExerciseIndex + 1;
+        if (nextIndex < todayWorkout.exercises.length) {
+            setActiveExerciseIndex(nextIndex);
+            setTimer(0);
+        } else {
+            finishWorkout();
+        }
+
+        setTodayWorkout({...todayWorkout, exercises: updatedExercises });
+    };
+
+    const finishWorkout = async () => {
+        const finalWorkout = { ...todayWorkout, completed: true };
+        await WorkoutSession.update(todayWorkout.id, finalWorkout);
+        setTodayWorkout(finalWorkout);
+        setIsWorkoutActive(false);
+        setActiveExerciseIndex(null);
+    };
+
+    if (loading) return <div className="p-6">Gerando seu treino...</div>;
+
+    if (userEquipment.length === 0) {
+        return (
+             <div className="p-6 text-center">
+                <h2 className="text-xl font-bold mb-4">Selecione seus equipamentos</h2>
+                <p className="mb-4 text-gray-600">Por favor, vá até a página de Perfil e selecione os equipamentos que você possui para que possamos gerar um treino para você.</p>
+                <a href="/Profile"><Button>Ir para o Perfil</Button></a>
+            </div>
+        );
+    }
+    
+    if (!todayWorkout) return <div className="p-6">Não foi possível gerar um treino. Tente novamente.</div>;
+    
+    const activeExercise = activeExerciseIndex !== null ? allExercises.find(e => e.id === todayWorkout.exercises[activeExerciseIndex].exercise_id) : null;
+    const formatTime = (seconds) => `${Math.floor(seconds / 60)}:${('0' + seconds % 60).slice(-2)}`;
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-6">
+            <div className="max-w-4xl mx-auto">
+                 <div className="mb-8">
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
+                        Treino de Hoje
+                    </h1>
+                    <p className="text-gray-600">Prepare-se para suar! Seu treino de {todayWorkout.workout_type === 'forca' ? 'Força' : 'Cardio'} está pronto.</p>
+                </div>
+                
+                {isWorkoutActive && activeExercise ? (
+                    <Card className="border-0 shadow-xl mb-6">
+                        <CardHeader>
+                            <CardTitle className="text-2xl text-center font-bold text-orange-600">{activeExercise.name}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="text-center">
+                            <p className="text-gray-600 mb-4 h-20">{activeExercise.instructions}</p>
+                            <div className="text-5xl font-bold my-8">{formatTime(timer)}</div>
+                            <div className="flex justify-center gap-4 text-lg">
+                                {activeExercise.sets && <div><strong>{activeExercise.sets}</strong> séries</div>}
+                                {activeExercise.reps && <div><strong>{activeExercise.reps}</strong> reps</div>}
+                            </div>
+                        </CardContent>
+                        <CardFooter className="flex justify-center gap-4">
+                            <Button onClick={markExerciseAsDone} className="bg-green-600 hover:bg-green-700 w-40">
+                                <Check className="w-4 h-4 mr-2" /> Concluído
+                            </Button>
+                            <Button onClick={markExerciseAsDone} variant="outline">
+                                Pular <SkipForward className="w-4 h-4 ml-2" />
+                            </Button>
+                        </CardFooter>
+                    </Card>
+                ) : (
+                    <Card className="border-0 shadow-xl mb-6">
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <CardTitle>Resumo do Treino</CardTitle>
+                            <Badge className={todayWorkout.workout_type === 'forca' ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700'}>
+                                {todayWorkout.workout_type === 'forca' ? 'Força' : 'Cardio'}
+                            </Badge>
+                        </CardHeader>
+                        <CardContent className="flex justify-around text-center">
+                            <div>
+                                <Clock className="mx-auto h-6 w-6 text-gray-500 mb-1" />
+                                <p className="font-bold">{todayWorkout.total_duration_minutes} min</p>
+                            </div>
+                            <div>
+                                <Dumbbell className="mx-auto h-6 w-6 text-gray-500 mb-1" />
+                                <p className="font-bold">{todayWorkout.exercises.length} exercícios</p>
+                            </div>
+                            <div>
+                                <Flame className="mx-auto h-6 w-6 text-gray-500 mb-1" />
+                                <p className="font-bold">~{todayWorkout.calories_burned} kcal</p>
+                            </div>
+                        </CardContent>
+                        <CardFooter className="justify-center">
+                            {todayWorkout.completed ? (
+                                <p className="text-green-600 font-bold text-lg">🎉 Treino concluído! Parabéns! 🎉</p>
+                            ) : (
+                                <Button onClick={startWorkout} className="bg-orange-600 hover:bg-orange-700 text-lg px-8 py-6">
+                                    <Play className="w-5 h-5 mr-2" /> Começar Treino
+                                </Button>
+                            )}
+                        </CardFooter>
+                    </Card>
+                )}
+
+                <Card className="border-0 shadow-lg">
+                    <CardHeader>
+                        <CardTitle>Lista de Exercícios</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <ul className="space-y-3">
+                            {todayWorkout.exercises.map((ex, index) => (
+                                <li key={index} className={`flex items-center justify-between p-3 rounded-lg ${activeExerciseIndex === index ? 'bg-orange-100' : 'bg-gray-50'} ${ex.completed ? 'opacity-50' : ''}`}>
+                                    <span className="font-medium">{ex.exercise_name}</span>
+                                    {ex.completed ? <Check className="text-green-500" /> : <div className="w-5 h-5"></div>}
+                                </li>
+                            ))}
+                        </ul>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+    );
+}

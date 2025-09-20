@@ -1,0 +1,63 @@
+{
+  "name": "Exercise",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nome do exercício"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "cardio",
+        "forca",
+        "alongamento"
+      ],
+      "description": "Categoria do exercício"
+    },
+    "equipment": {
+      "type": "string",
+      "enum": [
+        "jump",
+        "halter",
+        "colchonete",
+        "sem_equipamento",
+        "bicicleta"
+      ],
+      "description": "Equipamento necessário"
+    },
+    "muscle_groups": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Grupos musculares trabalhados"
+    },
+    "instructions": {
+      "type": "string",
+      "description": "Instruções do exercício"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Duração em minutos"
+    },
+    "reps": {
+      "type": "number",
+      "description": "Número de repetições"
+    },
+    "sets": {
+      "type": "number",
+      "description": "Número de séries"
+    },
+    "calories_per_minute": {
+      "type": "number",
+      "description": "Calorias queimadas por minuto"
+    }
+  },
+  "required": [
+    "name",
+    "category",
+    "equipment",
+    "instructions"
+  ]
+}

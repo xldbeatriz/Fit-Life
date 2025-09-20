@@ -1,0 +1,64 @@
+{
+  "name": "WorkoutSession",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Data do treino"
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "exercise_id": {
+            "type": "string"
+          },
+          "exercise_name": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "duration_minutes": {
+            "type": "number"
+          },
+          "reps_completed": {
+            "type": "number"
+          },
+          "sets_completed": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Exercícios realizados"
+    },
+    "total_duration_minutes": {
+      "type": "number",
+      "description": "Duração total do treino"
+    },
+    "calories_burned": {
+      "type": "number",
+      "description": "Calorias queimadas"
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Treino concluído"
+    },
+    "workout_type": {
+      "type": "string",
+      "enum": [
+        "cardio",
+        "forca",
+        "misto"
+      ],
+      "description": "Tipo de treino"
+    }
+  },
+  "required": [
+    "date",
+    "exercises"
+  ]
+}

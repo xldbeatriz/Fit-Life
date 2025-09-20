@@ -1,0 +1,66 @@
+{
+  "name": "UserProfile",
+  "type": "object",
+  "properties": {
+    "height": {
+      "type": "number",
+      "description": "Altura em centímetros"
+    },
+    "initial_weight": {
+      "type": "number",
+      "description": "Peso inicial em kg"
+    },
+    "current_weight": {
+      "type": "number",
+      "description": "Peso atual em kg"
+    },
+    "goal_weight": {
+      "type": "number",
+      "description": "Peso objetivo em kg"
+    },
+    "age": {
+      "type": "number",
+      "description": "Idade em anos"
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "masculino",
+        "feminino"
+      ],
+      "description": "Gênero"
+    },
+    "activity_level": {
+      "type": "string",
+      "enum": [
+        "sedentario",
+        "leve",
+        "moderado",
+        "intenso"
+      ],
+      "default": "leve",
+      "description": "Nível de atividade física"
+    },
+    "equipment": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "jump",
+          "halter",
+          "colchonete",
+          "bicicleta",
+          "sem_equipamento"
+        ]
+      },
+      "description": "Equipamentos que o usuário possui"
+    }
+  },
+  "required": [
+    "height",
+    "initial_weight",
+    "current_weight",
+    "age",
+    "gender"
+  ]
+}

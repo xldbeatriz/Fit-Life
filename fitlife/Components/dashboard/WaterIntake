@@ -1,0 +1,78 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Droplets, Plus, Minus } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+
+export default function WaterIntake({ recommendedAmount }) {
+  const [consumed, setConsumed] = useState(0);
+  const glassSize = 250; // ml
+
+  useEffect(() => {
+    const today = new Date().toDateString();
+    const saved = localStorage.getItem(`water-${today}`);
+    if (saved) {
+      setConsumed(parseInt(saved));
+    }
+  }, []);
+
+  const updateWater = (amount) => {
+    const newAmount = Math.max(0, consumed + amount);
+    setConsumed(newAmount);
+    const today = new Date().toDateString();
+    localStorage.setItem(`water-${today}`, newAmount.toString());
+  };
+
+  const percentage = (consumed / recommendedAmount) * 100;
+  const glasses = Math.floor(consumed / glassSize);
+
+  return (
+    <Card className="border-0 shadow-lg">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Droplets className="h-5 w-5 text-blue-500" />
+          Água Hoje
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="text-center mb-4">
+          <div className="text-2xl font-bold text-blue-600">
+            {consumed}ml
+          </div>
+          <div className="text-sm text-gray-500">
+            de {recommendedAmount}ml
+          </div>
+        </div>
+        
+        <Progress value={Math.min(percentage, 100)} className="mb-4 h-2" />
+        
+        <div className="flex justify-center gap-2 mb-3">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => updateWater(-glassSize)}
+            disabled={consumed === 0}
+          >
+            <Minus className="h-4 w-4" />
+          </Button>
+          <span className="px-4 py-2 text-sm font-medium bg-blue-50 text-blue-700 rounded-lg">
+            {glasses} copos
+          </span>
+          <Button
+            size="sm"
+            onClick={() => updateWater(glassSize)}
+            className="bg-blue-600 hover:bg-blue-700"
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+        
+        {percentage >= 100 && (
+          <div className="text-center text-green-600 text-sm font-medium">
+            🎉 Meta de água atingida!
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
